@@ -1,5 +1,5 @@
 # Organizador Inteligente de Tareas y Gestion de Presupuesto
-Entregable 3 - Grupo 8 - Estructura de Datos (UNMSM - FISI)
+Grupo 8 - Estructura de Datos (UNMSM - FISI)
 
 Nucleo en C++11 con estructuras propias (sin STL): lista doblemente enlazada
 (proyectos), arbol N-ario (tareas), grafo dirigido aciclico con listas de
@@ -7,7 +7,7 @@ adyacencia (dependencias), lista simple (gastos), pila (historial/deshacer),
 Quicksort y busquedas secuencial y binaria. El mismo nucleo se usa en consola
 y en la web, compilado a WebAssembly con Emscripten.
 
-Pagina web: https://USUARIO.github.io/proyecto-ed-grupo8/   (cambiar USUARIO)
+Pagina web: https://SK11NN.github.io/proyecto-ed-grupo8/
 
 ## Estructura
     src/        codigo C++ (nucleo + consola + wasm_api.cpp)
@@ -24,8 +24,6 @@ Pagina web: https://USUARIO.github.io/proyecto-ed-grupo8/   (cambiar USUARIO)
     cd docs
     python -m http.server 8000
     # abrir http://localhost:8000
-
-Prueba rapida en consola: opcion 23 (demostracion), luego 9, 10, 13, 16, 17, 18, 19 y 20.
 
 ## Archivos por responsable
 | Responsable | Archivos |
