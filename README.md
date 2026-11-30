@@ -7,7 +7,7 @@ adyacencia (dependencias), lista simple (gastos), pila (historial/deshacer),
 Quicksort y busquedas secuencial y binaria. El mismo nucleo se usa en consola
 y en la web, compilado a WebAssembly con Emscripten.
 
-Pagina web: https://SK11NN.github.io/proyecto-ed-grupo8/
+Pagina web: https://sk11nn.github.io/proyecto-ed-grupo8/
 
 ## Estructura
     src/        codigo C++ (nucleo + consola + wasm_api.cpp)
