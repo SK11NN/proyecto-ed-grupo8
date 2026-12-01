@@ -128,7 +128,7 @@ function iniciarApp() {
   salidaC = [];
   conectarEventos();
   dibujar();
-  $('estado-carga').textContent = 'WebAssembly listo';
+  $('estado-carga').textContent = '';
   $('estado-carga').className = 'estado-carga listo';
 }
 
@@ -136,7 +136,7 @@ function iniciarApp() {
 window.addEventListener('load', function () {
   setTimeout(function () {
     if (api === null) {
-      $('estado-carga').textContent = 'No se cargó WebAssembly: abra la página desde un servidor (ver guía).';
+      $('estado-carga').textContent = 'No se pudo cargar el programa: abra la página desde un servidor (ver guía).';
       $('estado-carga').className = 'estado-carga error';
     }
   }, 4000);
