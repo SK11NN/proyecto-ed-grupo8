@@ -1,7 +1,3 @@
-// =====================================================================
-// main.cpp  -  Punto de entrada (version de consola)
-// Responsable: Mateo Silva Gamero (Integracion, Menu y Archivos)
-// =====================================================================
 #include <cstdio>
 #include "Sistema.h"
 #include "Menu.h"

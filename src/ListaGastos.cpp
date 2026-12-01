@@ -1,4 +1,3 @@
-// ListaGastos.cpp - Responsable: Edson Ccopa Mamani
 #include "ListaGastos.h"
 #include <cstdio>
 
@@ -28,7 +27,6 @@ Resultado ListaGastos::registrar(double monto, const char* categoria,
 
 Resultado ListaGastos::registrarConId(int id, double monto, const char* categoria,
                                       const char* descripcion) {
-    // La forma negada tambien rechaza NaN. '|' esta reservado para el archivo .txt.
     if (id <= 0 || !(monto > 0.0 && monto <= MAX_MONTO) || textoVacio(categoria) ||
         textoContiene(categoria, '|') || textoContiene(descripcion, '|')) {
         return RES_DATO_INVALIDO;
@@ -67,7 +65,7 @@ Resultado ListaGastos::eliminar(int id) {
     } else {
         cabeza = actual->siguiente;
     }
-    if (actual == cola) cola = anterior;   // se elimino el ultimo
+    if (actual == cola) cola = anterior;
     delete actual;
     numGastos--;
     return RES_OK;

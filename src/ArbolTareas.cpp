@@ -1,4 +1,3 @@
-// ArbolTareas.cpp - Responsable: Esteban Caballero Maravi
 #include "ArbolTareas.h"
 #include <cstdio>
 
@@ -26,7 +25,6 @@ ArbolTareas::~ArbolTareas() {
     vaciar();
 }
 
-// Libera 'nodo', todos sus hermanos siguientes y todos los descendientes.
 void ArbolTareas::liberar(NodeTarea* nodo) {
     while (nodo != nullptr) {
         NodeTarea* siguiente = nodo->siguienteHermano;
@@ -52,8 +50,6 @@ NodeTarea* ArbolTareas::buscarNodo(NodeTarea* nodo, int id) {
     return nullptr;
 }
 
-// Devuelve la direccion del puntero que apunta al nodo buscado
-// (permite desenlazarlo sin guardar al anterior).
 NodeTarea** ArbolTareas::buscarEnlace(NodeTarea** enlace, int id) {
     while (*enlace != nullptr) {
         if ((*enlace)->id == id) return enlace;
@@ -89,7 +85,6 @@ Resultado ArbolTareas::agregarConId(int id, int idPadre, const char* nombre,
     return insertar(id, idPadre, nombre, prioridad, estado, fechaLimite);
 }
 
-// '|' esta reservado como separador del archivo .txt (ver Persistencia).
 Resultado ArbolTareas::insertar(int id, int idPadre, const char* nombre, PrioridadTarea prioridad,
                                 EstadoTarea estado, const char* fechaLimite) {
     if (idPadre < 0 || textoVacio(nombre) || textoContiene(nombre, '|') ||
@@ -104,7 +99,6 @@ Resultado ArbolTareas::insertar(int id, int idPadre, const char* nombre, Priorid
         if (padre == nullptr) return RES_NO_ENCONTRADO;
         enlace = &(padre->primerHijo);
     }
-    // Se agrega al final de la lista de hermanos para conservar el orden de insercion.
     while (*enlace != nullptr) {
         enlace = &((*enlace)->siguienteHermano);
     }
@@ -136,8 +130,8 @@ Resultado ArbolTareas::eliminar(int id) {
     if (enlace == nullptr) return RES_NO_ENCONTRADO;
 
     NodeTarea* nodo = *enlace;
-    *enlace = nodo->siguienteHermano;   // desenlazar del nivel actual
-    nodo->siguienteHermano = nullptr;   // aislar: solo se libera su subarbol
+    *enlace = nodo->siguienteHermano;
+    nodo->siguienteHermano = nullptr;
 
     numTareas -= contarNodos(nodo);
     liberar(nodo);
@@ -181,7 +175,7 @@ void ArbolTareas::imprimirRec(const NodeTarea* nodo, int nivel) {
                nivel * 4, "", nodo->id, nodo->nombre,
                textoEstado(nodo->estado), textoPrioridad(nodo->prioridad),
                nodo->fechaLimite[0] != '\0' ? nodo->fechaLimite : "sin fecha");
-        imprimirRec(nodo->primerHijo, nivel + 1);   // preorden
+        imprimirRec(nodo->primerHijo, nivel + 1);
     }
 }
 

@@ -1,4 +1,3 @@
-// Comun.cpp - Responsable: Mateo Silva Gamero
 #include "Comun.h"
 
 const char* mensajeResultado(Resultado r) {
@@ -64,9 +63,8 @@ bool contieneIgnorandoMayusculas(const char* texto, const char* patron) {
 static bool esDigito(char c) { return c >= '0' && c <= '9'; }
 
 bool fechaValida(const char* fecha) {
-    if (fecha == nullptr || fecha[0] == '\0') return true;   // tarea sin fecha
+    if (fecha == nullptr || fecha[0] == '\0') return true;
 
-    // Formato exacto AAAA-MM-DD (10 caracteres).
     for (int i = 0; i < 10; i++) {
         if (fecha[i] == '\0') return false;
         if (i == 4 || i == 7) {

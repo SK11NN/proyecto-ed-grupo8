@@ -1,4 +1,3 @@
-// Persistencia.cpp - Responsable: Mateo Silva Gamero
 #include "Persistencia.h"
 #include <cstdio>
 #include <cstdlib>
@@ -7,9 +6,7 @@
 static const int MAX_CAMPOS = 8;
 static const int TAM_LINEA = 512;
 
-// ------------------------------ Guardar ------------------------------
-
-// Recorrido en preorden: se escribe la tarea y luego sus subtareas.
+// -Guardar-
 static bool guardarTareas(FILE* archivo, int idProyecto, const NodeTarea* nodo, int idPadre) {
     bool correcto = true;
     for (; nodo != nullptr; nodo = nodo->siguienteHermano) {
@@ -52,15 +49,13 @@ bool guardarProyectos(const ListaProyectos& lista, const char* ruta) {
     return correcto;
 }
 
-// ------------------------------ Cargar -------------------------------
-
-// Separa 'linea' por '|' (modifica la linea). Devuelve la cantidad de campos.
+// -Cargar-
 static int dividirCampos(char* linea, char** campos, int maximo) {
     int cantidad = 0;
     campos[cantidad++] = linea;
     for (int i = 0; linea[i] != '\0'; i++) {
         if (linea[i] == '|') {
-            if (cantidad == maximo) return maximo + 1;   // demasiados campos
+            if (cantidad == maximo) return maximo + 1;
             linea[i] = '\0';
             campos[cantidad++] = linea + i + 1;
         }
@@ -84,7 +79,6 @@ static bool aReal(const char* texto, double& valor) {
     return true;
 }
 
-// Procesa una linea ya dividida. Devuelve true si se aplico correctamente.
 static bool procesarRegistro(ListaProyectos& lista, char** c, int n, int& cargados) {
     char tipo = c[0][0];
     if (c[0][1] != '\0') tipo = '?';
@@ -140,14 +134,13 @@ int cargarProyectos(ListaProyectos& lista, const char* ruta, int* lineasInvalida
         while (largo > 0 && (linea[largo - 1] == '\n' || linea[largo - 1] == '\r')) {
             linea[--largo] = '\0';
         }
-        if (largo == 0) continue;                    // linea en blanco
+        if (largo == 0) continue;
 
         char* campos[MAX_CAMPOS];
         int n = dividirCampos(linea, campos, MAX_CAMPOS);
         bool correcto = false;
 
         if (n == 3 && campos[0][0] >= '0' && campos[0][0] <= '9') {
-            // Formato antiguo (Entregable 2): id|nombre|presupuesto
             int id = 0;
             double presupuesto = 0.0;
             if (aEntero(campos[0], id) && aReal(campos[2], presupuesto) &&

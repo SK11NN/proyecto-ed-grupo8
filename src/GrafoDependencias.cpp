@@ -1,4 +1,3 @@
-// GrafoDependencias.cpp - Responsable: Kevin Bolo Lopez
 #include "GrafoDependencias.h"
 #include <cstdio>
 
@@ -37,7 +36,6 @@ NodoVertice* GrafoDependencias::obtenerOCrearVertice(int id) {
     v->visitado = false;
     v->adyacentes = nullptr;
     v->siguiente = nullptr;
-    // Insercion al final: el orden se conserva al guardar y volver a cargar.
     NodoVertice** enlace = &cabeza;
     while (*enlace != nullptr) enlace = &((*enlace)->siguiente);
     *enlace = v;
@@ -48,7 +46,6 @@ void GrafoDependencias::desmarcarTodos() {
     for (NodoVertice* v = cabeza; v != nullptr; v = v->siguiente) v->visitado = false;
 }
 
-// Recorrido en profundidad (DFS): hay camino desde 'desde' hasta 'hasta'?
 bool GrafoDependencias::hayCamino(int desde, int hasta) {
     if (desde == hasta) return true;
     NodoVertice* v = buscarVertice(desde);
@@ -77,16 +74,15 @@ Resultado GrafoDependencias::agregarDependencia(int idOrigen, int idDestino,
     }
     if (existeArista(idOrigen, idDestino)) return RES_ID_DUPLICADO;
 
-    // Agregar A -> B crea un ciclo si ya existe un camino B -> ... -> A.
     desmarcarTodos();
     if (hayCamino(idDestino, idOrigen)) return RES_CICLO;
 
     NodoVertice* origen = obtenerOCrearVertice(idOrigen);
-    obtenerOCrearVertice(idDestino);     // el destino tambien queda como vertice
+    obtenerOCrearVertice(idDestino);
     NodoArista* nueva = new NodoArista;
     nueva->destino = idDestino;
     nueva->siguiente = nullptr;
-    NodoArista** enlace = &(origen->adyacentes);      // insercion al final
+    NodoArista** enlace = &(origen->adyacentes);
     while (*enlace != nullptr) enlace = &((*enlace)->siguiente);
     *enlace = nueva;
     numAristas++;
@@ -114,7 +110,6 @@ Resultado GrafoDependencias::quitarDependencia(int idOrigen, int idDestino) {
 bool GrafoDependencias::puedeIniciarTarea(int idTarea, const ArbolTareas& arbol,
                                           bool imprimirMotivo) const {
     bool puede = true;
-    // Los prerrequisitos de idTarea son los vertices con una arista hacia idTarea.
     for (const NodoVertice* v = cabeza; v != nullptr; v = v->siguiente) {
         for (const NodoArista* a = v->adyacentes; a != nullptr; a = a->siguiente) {
             if (a->destino != idTarea) continue;
@@ -150,7 +145,6 @@ bool GrafoDependencias::tieneDependientesIniciados(int idTarea, const ArbolTarea
 }
 
 void GrafoDependencias::eliminarNodoGrafo(int idTarea) {
-    // 1) Aristas entrantes: se buscan en todas las listas de adyacencia.
     for (NodoVertice* v = cabeza; v != nullptr; v = v->siguiente) {
         NodoArista** enlace = &(v->adyacentes);
         while (*enlace != nullptr) {
@@ -164,7 +158,6 @@ void GrafoDependencias::eliminarNodoGrafo(int idTarea) {
             }
         }
     }
-    // 2) Aristas salientes: se vacia la lista del propio vertice.
     NodoVertice* propio = buscarVertice(idTarea);
     if (propio != nullptr) {
         while (propio->adyacentes != nullptr) {
@@ -183,7 +176,7 @@ void GrafoDependencias::limpiarHuerfanos(const ArbolTareas& arbol) {
         cambio = false;
         for (NodoVertice* v = cabeza; v != nullptr; v = v->siguiente) {
             if (arbol.buscar(v->id) == nullptr) {
-                eliminarNodoGrafo(v->id);   // puede liberar vertices: se reinicia el recorrido
+                eliminarNodoGrafo(v->id);
                 cambio = true;
                 break;
             }
@@ -199,7 +192,6 @@ void GrafoDependencias::limpiarHuerfanos(const ArbolTareas& arbol) {
     }
 }
 
-// Un vertice sin aristas salientes ni entrantes ya no aporta nada: se libera.
 void GrafoDependencias::quitarVerticesVacios() {
     NodoVertice** enlace = &cabeza;
     while (*enlace != nullptr) {

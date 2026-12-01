@@ -1,4 +1,3 @@
-// Menu.cpp - Responsable: Mateo Silva Gamero
 #include "Menu.h"
 #include "Entrada.h"
 #include "Persistencia.h"
@@ -28,7 +27,7 @@ static void imprimirMenu() {
     printf("==============================================================\n");
 }
 
-// ----------------------------- Proyectos -----------------------------
+// -Proyectos-
 static void opCrearProyecto(Sistema& sistema) {
     char nombre[MAX_NOMBRE];
     double presupuesto = 0.0;
@@ -81,7 +80,7 @@ static void opBuscarProyecto(const Sistema& sistema) {
     if (r != RES_OK) mostrarResultado(r);
 }
 
-// ------------------------------ Tareas -------------------------------
+// -Tareas-
 static void opAgregarTarea(Sistema& sistema) {
     int idProyecto = 0, idPadre = 0, prioridad = 2;
     char nombre[MAX_NOMBRE];
@@ -129,7 +128,7 @@ static void opProgreso(const Sistema& sistema) {
     if (r != RES_OK) mostrarResultado(r);
 }
 
-// --------------------------- Dependencias ----------------------------
+// -Dependencias-
 static void opAgregarDependencia(Sistema& sistema) {
     int idProyecto = 0, origen = 0, destino = 0;
     if (!leerEntero("ID del proyecto: ", idProyecto)) return;
@@ -153,7 +152,7 @@ static void opVerDependencias(const Sistema& sistema) {
     if (r != RES_OK) mostrarResultado(r);
 }
 
-// ------------------------------ Gastos -------------------------------
+// -Gastos-
 static void opRegistrarGasto(Sistema& sistema) {
     int idProyecto = 0;
     double monto = 0.0;
@@ -185,7 +184,7 @@ static void opVerGastos(const Sistema& sistema) {
     sistema.mostrarResumenPresupuesto(idProyecto);
 }
 
-// ----------------------------- Utilidades ----------------------------
+// -Utilidades-
 static void opOrdenarGastos(const Sistema& sistema) {
     int idProyecto = 0, orden = 1;
     if (!leerEntero("ID del proyecto: ", idProyecto)) return;
@@ -217,7 +216,7 @@ static void opDeshacer(Sistema& sistema) {
     if (r == RES_HISTORIAL_VACIO || r == RES_BLOQUEADA) mostrarResultado(r);
 }
 
-// ------------------------------ Archivos -----------------------------
+// -Archivos-
 static void opGuardar(Sistema& sistema) {
     if (sistema.guardar(RUTA_PROYECTOS_DEFECTO)) {
         printf("Datos guardados en %s\n", RUTA_PROYECTOS_DEFECTO);
@@ -249,33 +248,81 @@ void ejecutarMenu(Sistema& sistema) {
     while (!salir) {
         imprimirMenu();
         int opcion = 0;
-        if (!leerEntero("Opcion: ", opcion)) break;       // fin de la entrada
+        if (!leerEntero("Opcion: ", opcion)) break;
 
         switch (opcion) {
-            case 1:  opCrearProyecto(sistema);      break;
-            case 2:  opModificarProyecto(sistema);  break;
-            case 3:  opEliminarProyecto(sistema);   break;
-            case 4:  opListarProyectos(sistema);    break;
-            case 5:  opBuscarProyecto(sistema);     break;
-            case 6:  opAgregarTarea(sistema);       break;
-            case 7:  opCambiarEstado(sistema);      break;
-            case 8:  opEliminarTarea(sistema);      break;
-            case 9:  opVerArbol(sistema);           break;
-            case 10: opProgreso(sistema);           break;
-            case 11: opAgregarDependencia(sistema); break;
-            case 12: opQuitarDependencia(sistema);  break;
-            case 13: opVerDependencias(sistema);    break;
-            case 14: opRegistrarGasto(sistema);     break;
-            case 15: opEliminarGasto(sistema);      break;
-            case 16: opVerGastos(sistema);          break;
-            case 17: opOrdenarGastos(sistema);      break;
-            case 18: opBuscarGastos(sistema);       break;
-            case 19: sistema.mostrarHistorial();    break;
-            case 20: opDeshacer(sistema);           break;
-            case 21: opGuardar(sistema);            break;
-            case 22: opCargar(sistema);             break;
-            case 23: opDemostracion(sistema);       break;
-            case 0:  salir = true;                  break;
+            case 1:  
+				opCrearProyecto(sistema);
+				break;
+            case 2:  
+				opModificarProyecto(sistema);
+				break;
+            case 3:  
+				opEliminarProyecto(sistema);
+				break;
+            case 4:  
+				opListarProyectos(sistema);
+				break;
+            case 5:  
+				opBuscarProyecto(sistema);
+				break;
+            case 6:  
+				opAgregarTarea(sistema);
+				break;
+            case 7:  
+				opCambiarEstado(sistema);
+				break;
+            case 8:  
+				opEliminarTarea(sistema);
+				break;
+            case 9:  
+				opVerArbol(sistema);
+				break;
+            case 10: 
+				opProgreso(sistema);
+				break;
+            case 11: 
+				opAgregarDependencia(sistema);
+				break;
+            case 12: 
+				opQuitarDependencia(sistema);
+				break;
+            case 13: 
+				opVerDependencias(sistema);
+				break;
+            case 14: 
+				opRegistrarGasto(sistema);
+				break;
+            case 15: 
+				opEliminarGasto(sistema);
+				break;
+            case 16: 
+				opVerGastos(sistema);
+				break;
+            case 17: 
+				opOrdenarGastos(sistema);
+				break;
+            case 18: 
+				opBuscarGastos(sistema);
+				break;
+            case 19: 
+				sistema.mostrarHistorial();
+				break;
+            case 20: 
+				opDeshacer(sistema);
+				break;
+            case 21: 
+				opGuardar(sistema);
+				break;
+            case 22: 
+				opCargar(sistema);
+				break;
+            case 23: 
+				opDemostracion(sistema);
+				break;
+            case 0:  
+				salir = true;
+				break;
             default: printf("Opcion no valida.\n"); break;
         }
     }

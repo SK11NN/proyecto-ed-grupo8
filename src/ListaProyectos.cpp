@@ -1,4 +1,3 @@
-// ListaProyectos.cpp - Responsable: Kevin Bolo Lopez
 #include "ListaProyectos.h"
 #include <cstdio>
 
@@ -18,14 +17,13 @@ void ListaProyectos::vaciar() {
     while (cabeza != nullptr) {
         NodeProyecto* temporal = cabeza;
         cabeza = cabeza->siguiente;
-        delete temporal;     // libera tambien sus tareas y gastos
+        delete temporal;
     }
     cola = nullptr;
     numProyectos = 0;
 }
 
 Resultado ListaProyectos::crear(int id, const char* nombre, double presupuestoInicial) {
-    // '|' esta reservado como separador del archivo .txt (ver Persistencia).
     if (id <= 0 || textoVacio(nombre) || textoContiene(nombre, '|') ||
         !(presupuestoInicial >= 0.0 && presupuestoInicial <= MAX_MONTO)) {
         return RES_DATO_INVALIDO;
@@ -67,12 +65,12 @@ Resultado ListaProyectos::eliminar(int id) {
     if (proyecto->anterior != nullptr) {
         proyecto->anterior->siguiente = proyecto->siguiente;
     } else {
-        cabeza = proyecto->siguiente;      // era la cabeza
+        cabeza = proyecto->siguiente;
     }
     if (proyecto->siguiente != nullptr) {
         proyecto->siguiente->anterior = proyecto->anterior;
     } else {
-        cola = proyecto->anterior;         // era la cola
+        cola = proyecto->anterior;
     }
     delete proyecto;
     numProyectos--;

@@ -1,4 +1,3 @@
-// Entrada.cpp - Responsable: Mateo Silva Gamero
 #include "Entrada.h"
 #include "Comun.h"
 #include <cstdio>
@@ -7,8 +6,6 @@
 
 static const int TAM_BUFFER = 256;
 
-// Lee una linea de stdin sin el salto final. Si es mas larga que el buffer,
-// descarta el resto para que no se mezcle con la siguiente lectura.
 static bool leerCruda(const char* mensaje, char* destino, int capacidad) {
     if (mensaje != nullptr) printf("%s", mensaje);
     fflush(stdout);
@@ -22,11 +19,10 @@ static bool leerCruda(const char* mensaje, char* destino, int capacidad) {
         int c;
         while ((c = getchar()) != '\n' && c != EOF) {}
     }
-    if (largo > 0 && destino[largo - 1] == '\r') destino[--largo] = '\0';   // Windows
+    if (largo > 0 && destino[largo - 1] == '\r') destino[--largo] = '\0';
     return true;
 }
 
-// Quita espacios al inicio y al final (en el mismo arreglo).
 static char* recortar(char* texto) {
     while (*texto == ' ' || *texto == '\t') texto++;
     int largo = 0;
@@ -57,7 +53,6 @@ static bool convertirReal(const char* texto, double& valor) {
     if (texto[0] == '\0') return false;
     char* fin = nullptr;
     double numero = strtod(texto, &fin);
-    // numero == numero descarta NaN; el rango descarta infinitos.
     if (*fin != '\0' || !(numero == numero) || numero > MAX_MONTO * 10 || numero < -MAX_MONTO * 10) {
         return false;
     }

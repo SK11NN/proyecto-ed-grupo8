@@ -1,4 +1,3 @@
-// PilaHistorial.cpp - Responsable: Mia Sanchez Soto
 #include "PilaHistorial.h"
 #include <cstdio>
 

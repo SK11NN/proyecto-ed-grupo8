@@ -1,4 +1,3 @@
-// Sistema.cpp - Responsable: Mateo Silva Gamero
 #include "Sistema.h"
 #include "Ordenamiento.h"
 #include "Persistencia.h"
@@ -9,7 +8,7 @@ Sistema::Sistema() {}
 const ListaProyectos& Sistema::obtenerProyectos() const { return proyectos; }
 const PilaHistorial& Sistema::obtenerHistorial() const { return historial; }
 
-// ---------------------------- Proyectos ----------------------------
+// -Proyectos-
 Resultado Sistema::crearProyecto(const char* nombre, double presupuesto, int* idNuevo) {
     int id = proyectos.siguienteIdLibre();
     Resultado r = proyectos.crear(id, nombre, presupuesto);
@@ -39,7 +38,7 @@ Resultado Sistema::modificarProyecto(int id, const char* nuevoNombre, double nue
 }
 
 Resultado Sistema::eliminarProyecto(int id) {
-    Resultado r = proyectos.eliminar(id);   // libera tambien tareas, gastos y grafo
+    Resultado r = proyectos.eliminar(id);
     if (r == RES_OK) {
         char mensaje[MAX_DESCRIPCION];
         snprintf(mensaje, sizeof(mensaje), "Proyecto eliminado: [%d]", id);
@@ -71,7 +70,7 @@ Resultado Sistema::mostrarProyecto(int id) const {
     return RES_OK;
 }
 
-// ----------------------------- Tareas ------------------------------
+// -Tareas-
 Resultado Sistema::agregarTarea(int idProyecto, int idPadre, const char* nombre,
                                 PrioridadTarea prioridad, const char* fechaLimite, int* idNuevo) {
     NodeProyecto* proyecto = proyectos.buscar(idProyecto);
@@ -94,9 +93,6 @@ Resultado Sistema::agregarTarea(int idProyecto, int idPadre, const char* nombre,
     return RES_OK;
 }
 
-// Reglas del grafo (se aplican tambien al deshacer):
-//  1) Para pasar a En progreso o Completada, todos los prerrequisitos deben estar completados.
-//  2) Una tarea Completada no puede volver atras si alguna tarea que depende de ella ya empezo.
 Resultado Sistema::aplicarCambioEstado(NodeProyecto* proyecto, int idTarea, EstadoTarea estado) {
     const NodeTarea* tarea = proyecto->tareas.buscar(idTarea);
     if (tarea == nullptr) return RES_NO_ENCONTRADO;
@@ -119,7 +115,7 @@ Resultado Sistema::cambiarEstadoTarea(int idProyecto, int idTarea, EstadoTarea e
     if (tarea == nullptr) return RES_NO_ENCONTRADO;
 
     EstadoTarea anterior = tarea->estado;
-    if (anterior == estado) return RES_OK;      // sin cambio: no se anota en el historial
+    if (anterior == estado) return RES_OK;
     Resultado r = aplicarCambioEstado(proyecto, idTarea, estado);
     if (r == RES_OK) {
         char mensaje[MAX_DESCRIPCION];
@@ -138,7 +134,6 @@ Resultado Sistema::eliminarTarea(int idProyecto, int idTarea) {
 
     Resultado r = proyecto->tareas.eliminar(idTarea);
     if (r == RES_OK) {
-        // Se borraron la tarea y sus subtareas: se quitan sus aristas del grafo.
         proyecto->dependencias.limpiarHuerfanos(proyecto->tareas);
         char mensaje[MAX_DESCRIPCION];
         snprintf(mensaje, sizeof(mensaje), "Tarea eliminada con su subarbol: [%d] (proyecto %d)",
@@ -171,7 +166,7 @@ Resultado Sistema::mostrarProgreso(int idProyecto) const {
     return RES_OK;
 }
 
-// -------------------------- Dependencias ---------------------------
+// -Dependencias-
 Resultado Sistema::agregarDependencia(int idProyecto, int idOrigen, int idDestino) {
     NodeProyecto* proyecto = proyectos.buscar(idProyecto);
     if (proyecto == nullptr) return RES_NO_ENCONTRADO;
@@ -209,7 +204,7 @@ Resultado Sistema::mostrarDependencias(int idProyecto) const {
     return RES_OK;
 }
 
-// ----------------------------- Gastos ------------------------------
+// -Gastos-
 Resultado Sistema::registrarGasto(int idProyecto, double monto, const char* categoria,
                                   const char* descripcion, int* idNuevo) {
     NodeProyecto* proyecto = proyectos.buscar(idProyecto);
@@ -225,7 +220,7 @@ Resultado Sistema::registrarGasto(int idProyecto, double monto, const char* cate
              id, monto, categoria, idProyecto);
     historial.push(crearAccion(ACCION_REGISTRAR_GASTO, mensaje, idProyecto, id));
 
-    proyecto->gastos.imprimirAlerta(proyecto->presupuestoInicial);   // alerta de umbral
+    proyecto->gastos.imprimirAlerta(proyecto->presupuestoInicial);
     return RES_OK;
 }
 
@@ -260,7 +255,7 @@ Resultado Sistema::mostrarResumenPresupuesto(int idProyecto) const {
     return RES_OK;
 }
 
-// --------------------------- Utilidades ----------------------------
+// -Utilidades-
 Resultado Sistema::ordenarGastos(int idProyecto, bool ascendente) const {
     const NodeProyecto* proyecto = proyectos.buscar(idProyecto);
     if (proyecto == nullptr) return RES_NO_ENCONTRADO;
@@ -270,7 +265,7 @@ Resultado Sistema::ordenarGastos(int idProyecto, bool ascendente) const {
     quicksortGastos(arreglo, n, ascendente);
     printf("--- Gastos ordenados por monto (%s) ---\n", ascendente ? "ascendente" : "descendente");
     imprimirArregloGastos(arreglo, n);
-    delete[] arreglo;           // delete[] sobre nullptr es seguro
+    delete[] arreglo;
     return RES_OK;
 }
 
@@ -291,7 +286,7 @@ Resultado Sistema::buscarGastoPorMonto(int idProyecto, double monto) const {
 
     int n = 0;
     RegistroGasto* arreglo = copiarGastosAArreglo(proyecto->gastos, n);
-    quicksortGastos(arreglo, n, true);                  // la binaria exige orden ascendente
+    quicksortGastos(arreglo, n, true);
     int indice = busquedaBinariaPorMonto(arreglo, n, monto);
     printf("--- Busqueda binaria por monto %.2f ---\n", monto);
     if (indice < 0) {
@@ -311,8 +306,6 @@ void Sistema::mostrarHistorial() const {
     historial.imprimir();
 }
 
-// Deshacer: se consulta el tope de la pila (peek), se intenta revertir y,
-// si se pudo (o la accion ya no aplica), se retira de la pila (pop).
 Resultado Sistema::deshacer() {
     DatosAccion accion;
     if (!historial.peek(accion)) return RES_HISTORIAL_VACIO;
@@ -359,7 +352,7 @@ Resultado Sistema::deshacer() {
             break;
     }
 
-    if (r == RES_BLOQUEADA) return r;     // se queda en la pila: primero hay que liberar el bloqueo
+    if (r == RES_BLOQUEADA) return r;
 
     historial.pop(accion);
     if (r == RES_OK) {
@@ -371,7 +364,7 @@ Resultado Sistema::deshacer() {
     return r;
 }
 
-// ----------------------------- Archivos ----------------------------
+// -Archivos-
 bool Sistema::guardar(const char* ruta, bool registrar) {
     bool ok = guardarProyectos(proyectos, ruta);
     if (ok && registrar) {
@@ -384,10 +377,9 @@ bool Sistema::guardar(const char* ruta, bool registrar) {
 
 int Sistema::cargar(const char* ruta) {
     FILE* prueba = fopen(ruta, "r");
-    if (prueba == nullptr) return -1;     // no existe: no se toca lo que hay en memoria
+    if (prueba == nullptr) return -1;
     fclose(prueba);
 
-    // Se reemplaza todo: el historial anterior ya no corresponde a los datos nuevos.
     proyectos.vaciar();
     historial.vaciar();
 
@@ -404,7 +396,6 @@ int Sistema::cargar(const char* ruta) {
     return cargados;
 }
 
-// Datos de ejemplo para probar rapidamente todos los modulos.
 Resultado Sistema::cargarDemostracion() {
     int id = 0;
     Resultado r = crearProyecto("Proyecto Demo", 1000.0, &id);
@@ -415,8 +406,8 @@ Resultado Sistema::cargarDemostracion() {
     agregarTarea(id, investigacion, "Revisar fuentes", PRIORIDAD_MEDIA, "2026-11-05", &fuentes);
     agregarTarea(id, investigacion, "Redactar resumen", PRIORIDAD_BAJA, "", &resumen);
     agregarTarea(id, 0, "Diseno", PRIORIDAD_MEDIA, "2026-11-30", &diseno);
-    agregarDependencia(id, fuentes, resumen);        // resumen necesita las fuentes revisadas
-    agregarDependencia(id, investigacion, diseno);   // el diseno necesita la investigacion
+    agregarDependencia(id, fuentes, resumen);
+    agregarDependencia(id, investigacion, diseno);
     registrarGasto(id, 350.0, "Materiales", "Libros y papeleria");
     registrarGasto(id, 120.5, "Transporte", "Movilidad");
     registrarGasto(id, 400.0, "Software", "Licencia de herramientas");

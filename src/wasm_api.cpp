@@ -1,16 +1,3 @@
-// =====================================================================
-// wasm_api.cpp  -  Puente entre C++ y JavaScript (WebAssembly)
-// Responsable: Mateo Silva Gamero (Integracion, Menu y Archivos)
-//
-// Reemplaza a main.cpp/Menu.cpp/Entrada.cpp al compilar con Emscripten.
-// - Funciones de ACCION: reciben tipos simples (int, double, const char*)
-//   y devuelven un int: >= 0 = OK (o el ID creado), negativo = -(Resultado).
-// - Funciones de LECTURA (ed_json_*): recorren las estructuras y devuelven
-//   un texto JSON. El texto vive en un buffer interno y es valido hasta la
-//   siguiente llamada; cwrap(..., 'string', ...) lo copia de inmediato.
-// - Lo que el nucleo imprime con printf aparece en Module.print (JS).
-// Con g++ normal este archivo tambien compila (sirve para probarlo).
-// =====================================================================
 #include <cstdio>
 #include "Sistema.h"
 #include "Ordenamiento.h"
@@ -23,8 +10,7 @@
 #define ED_EXPORT
 #endif
 
-// --------------------- Buffer de texto dinamico ----------------------
-// Arreglo de char que crece duplicando su capacidad (sin std::string).
+// -Buffer de texto dinamico-
 class BufferTexto {
 public:
     BufferTexto() : datos(nullptr), largo(0), capacidad(0) { reservar(1024); }
@@ -51,7 +37,6 @@ public:
         snprintf(tmp, sizeof(tmp), "%.2f", x);
         agregar(tmp);
     }
-    // Texto entre comillas, escapando los caracteres especiales de JSON.
     void agregarCadena(const char* s) {
         agregarCaracter('"');
         for (int i = 0; s != nullptr && s[i] != '\0'; i++) {
@@ -69,7 +54,6 @@ public:
         }
         agregarCaracter('"');
     }
-    // Agrega  "clave":
     void clave(const char* nombre) {
         agregarCadena(nombre);
         agregarCaracter(':');
@@ -128,7 +112,6 @@ static void jsonArregloGastos(BufferTexto& b, const RegistroGasto* arreglo, int 
     b.agregarCaracter(']');
 }
 
-// Resumen del presupuesto (lo usan varias funciones JSON).
 static void jsonResumen(BufferTexto& b, const NodeProyecto* p) {
     double gastado = p->gastos.total();
     double porcentaje = p->presupuestoInicial > 0.0 ? gastado * 100.0 / p->presupuestoInicial
@@ -141,8 +124,6 @@ static void jsonResumen(BufferTexto& b, const NodeProyecto* p) {
     b.agregarCadena(textoEstadoPresupuesto(p->gastos.evaluar(p->presupuestoInicial)));
 }
 
-// Recorrido en preorden del arbol: cada tarea lleva su padre, su nivel,
-// los IDs de sus prerrequisitos (grafo) y si esta bloqueada.
 static void jsonTareas(BufferTexto& b, const NodeProyecto* p, const NodeTarea* nodo,
                        int idPadre, int nivel, bool& primera) {
     for (; nodo != nullptr; nodo = nodo->siguienteHermano) {
@@ -177,7 +158,7 @@ static void jsonTareas(BufferTexto& b, const NodeProyecto* p, const NodeTarea* n
 
 extern "C" {
 
-// ------------------------------ Ciclo de vida ------------------------------
+// -Ciclo de vida-
 ED_EXPORT void ed_iniciar() {
     if (g_sistema == nullptr) g_sistema = new Sistema();
     if (g_json == nullptr) g_json = new BufferTexto();
@@ -194,8 +175,7 @@ ED_EXPORT const char* ed_mensaje(int codigoNegativo) {
     return mensajeResultado(static_cast<Resultado>(-codigoNegativo));
 }
 
-// -------------------------------- Proyectos --------------------------------
-// Devuelve el ID del proyecto creado (> 0) o un codigo negativo.
+// -Proyectos-
 ED_EXPORT int ed_crear_proyecto(const char* nombre, double presupuesto) {
     if (g_sistema == nullptr) return -99;
     int id = 0;
@@ -203,7 +183,6 @@ ED_EXPORT int ed_crear_proyecto(const char* nombre, double presupuesto) {
     return (r == RES_OK) ? id : codigo(r);
 }
 
-// cambiarPresupuesto = 0 -> se conserva el presupuesto actual.
 ED_EXPORT int ed_modificar_proyecto(int id, const char* nombre, double presupuesto,
                                     int cambiarPresupuesto) {
     if (g_sistema == nullptr) return -99;
@@ -217,8 +196,7 @@ ED_EXPORT int ed_eliminar_proyecto(int id) {
     return codigo(g_sistema->eliminarProyecto(id));
 }
 
-// --------------------------------- Tareas ----------------------------------
-// prioridad: 1 alta, 2 media, 3 baja. Devuelve el ID de la tarea (> 0) o un codigo negativo.
+// -Tareas-
 ED_EXPORT int ed_agregar_tarea(int idProyecto, int idPadre, const char* nombre,
                                int prioridad, const char* fecha) {
     if (g_sistema == nullptr) return -99;
@@ -229,7 +207,6 @@ ED_EXPORT int ed_agregar_tarea(int idProyecto, int idPadre, const char* nombre,
     return (r == RES_OK) ? idNuevo : codigo(r);
 }
 
-// estado: 1 pendiente, 2 en progreso, 3 completada.
 ED_EXPORT int ed_cambiar_estado_tarea(int idProyecto, int idTarea, int estado) {
     if (g_sistema == nullptr) return -99;
     if (estado < 1 || estado > 3) return codigo(RES_DATO_INVALIDO);
@@ -242,7 +219,7 @@ ED_EXPORT int ed_eliminar_tarea(int idProyecto, int idTarea) {
     return codigo(g_sistema->eliminarTarea(idProyecto, idTarea));
 }
 
-// ------------------------------ Dependencias -------------------------------
+// -Dependencias-
 ED_EXPORT int ed_agregar_dependencia(int idProyecto, int idOrigen, int idDestino) {
     if (g_sistema == nullptr) return -99;
     return codigo(g_sistema->agregarDependencia(idProyecto, idOrigen, idDestino));
@@ -253,8 +230,7 @@ ED_EXPORT int ed_quitar_dependencia(int idProyecto, int idOrigen, int idDestino)
     return codigo(g_sistema->quitarDependencia(idProyecto, idOrigen, idDestino));
 }
 
-// --------------------------------- Gastos ----------------------------------
-// Devuelve el ID del gasto (> 0) o un codigo negativo.
+// -Gastos-
 ED_EXPORT int ed_registrar_gasto(int idProyecto, double monto, const char* categoria,
                                  const char* descripcion) {
     if (g_sistema == nullptr) return -99;
@@ -268,19 +244,17 @@ ED_EXPORT int ed_eliminar_gasto(int idProyecto, int idGasto) {
     return codigo(g_sistema->eliminarGasto(idProyecto, idGasto));
 }
 
-// -------------------------- Historial y archivos ---------------------------
+// -Historial y archivos-
 ED_EXPORT int ed_deshacer() {
     if (g_sistema == nullptr) return -99;
     return codigo(g_sistema->deshacer());
 }
 
-// registrar = 0 para el autoguardado (no llena el historial).
 ED_EXPORT int ed_guardar(int registrar) {
     if (g_sistema == nullptr) return -99;
     return g_sistema->guardar(RUTA_PROYECTOS_DEFECTO, registrar != 0) ? 0 : -98;
 }
 
-// Devuelve la cantidad de proyectos cargados, o -1 si no hay archivo.
 ED_EXPORT int ed_cargar() {
     if (g_sistema == nullptr) return -99;
     return g_sistema->cargar(RUTA_PROYECTOS_DEFECTO);
@@ -291,11 +265,7 @@ ED_EXPORT int ed_cargar_demo() {
     return codigo(g_sistema->cargarDemostracion());
 }
 
-// --------------------------- Lecturas en JSON ------------------------------
-// [{"id":1,"nombre":"...","presupuesto":..,"gastado":..,"restante":..,
-//   "porcentajeGastado":..,"estadoPresupuesto":"ok|alerta|excedido",
-//   "tareas":n,"completadas":n,"progreso":..,"gastos":n,"dependencias":n}, ...]
-// adelante = 1 recorre de cabeza a cola; 0 de cola a cabeza (lista doble).
+// -Lecturas en JSON-
 ED_EXPORT const char* ed_json_proyectos(int adelante) {
     if (g_sistema == nullptr || g_json == nullptr) return "[]";
     BufferTexto& b = *g_json;
@@ -326,9 +296,6 @@ ED_EXPORT const char* ed_json_proyectos(int adelante) {
     return b.texto();
 }
 
-// {"id":..,"nombre":..,(resumen),"progreso":..,
-//  "tareas":[{id,padre,nivel,nombre,prioridad,estado,fecha,dependeDe:[..],bloqueada}],
-//  "dependencias":[{"origen":a,"destino":b}]}   o  null si no existe.
 ED_EXPORT const char* ed_json_arbol_y_grafo(int idProyecto) {
     const NodeProyecto* p = proyectoPorId(idProyecto);
     if (p == nullptr || g_json == nullptr) return "null";
@@ -359,8 +326,6 @@ ED_EXPORT const char* ed_json_arbol_y_grafo(int idProyecto) {
     return b.texto();
 }
 
-// orden: 0 = orden de registro (lista), 1 = ascendente, 2 = descendente (Quicksort).
-// {(resumen),"gastos":[...]}
 ED_EXPORT const char* ed_json_gastos(int idProyecto, int orden) {
     const NodeProyecto* p = proyectoPorId(idProyecto);
     if (p == nullptr || g_json == nullptr) return "null";
@@ -380,7 +345,6 @@ ED_EXPORT const char* ed_json_gastos(int idProyecto, int orden) {
     return b.texto();
 }
 
-// Busqueda secuencial por texto (categoria o descripcion): [gastos...]
 ED_EXPORT const char* ed_json_buscar_texto(int idProyecto, const char* texto) {
     const NodeProyecto* p = proyectoPorId(idProyecto);
     if (p == nullptr || g_json == nullptr || textoVacio(texto)) return "[]";
@@ -400,7 +364,6 @@ ED_EXPORT const char* ed_json_buscar_texto(int idProyecto, const char* texto) {
     return b.texto();
 }
 
-// Busqueda binaria por monto exacto (ordena antes con Quicksort): [gastos...]
 ED_EXPORT const char* ed_json_buscar_monto(int idProyecto, double monto) {
     const NodeProyecto* p = proyectoPorId(idProyecto);
     if (p == nullptr || g_json == nullptr) return "[]";
@@ -422,7 +385,6 @@ ED_EXPORT const char* ed_json_buscar_monto(int idProyecto, double monto) {
     return b.texto();
 }
 
-// Recorre la pila desde el tope: [{"texto":"...","reversible":true}, ...]
 ED_EXPORT const char* ed_json_historial() {
     if (g_sistema == nullptr || g_json == nullptr) return "[]";
     BufferTexto& b = *g_json;
@@ -441,4 +403,4 @@ ED_EXPORT const char* ed_json_historial() {
     return b.texto();
 }
 
-}  // extern "C"
+}

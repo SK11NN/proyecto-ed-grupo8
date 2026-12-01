@@ -1,4 +1,3 @@
-// Ordenamiento.cpp - Responsable: Mia Sanchez Soto
 #include "Ordenamiento.h"
 #include <cstdio>
 
@@ -24,7 +23,7 @@ static void intercambiar(RegistroGasto& a, RegistroGasto& b) {
 
 static int particionar(RegistroGasto* arreglo, int bajo, int alto, bool ascendente) {
     int medio = bajo + (alto - bajo) / 2;
-    intercambiar(arreglo[medio], arreglo[alto]);      // pivote central -> al final
+    intercambiar(arreglo[medio], arreglo[alto]);
     const double pivote = arreglo[alto].monto;
 
     int i = bajo - 1;
